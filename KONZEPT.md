@@ -72,7 +72,7 @@ Corporate Design **GY Utility** (Design System in Claude):
 - **WebSocket:** Origin-Prüfung, Größen- und Ratenlimit pro Verbindung, maximale Teilnehmerzahl pro Raum.
 - **HTTP-Header:** Content-Security-Policy, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer` (der Einladungslink enthält den Code).
 - **Container:** schlankes Basis-Image, läuft nicht als root, Dateisystem schreibgeschützt bis auf `/data`, keine Geheimnisse im Image.
-- **Abhängigkeiten:** möglichst wenige; `npm audit` in der CI, Dependabot für Updates.
+- **Abhängigkeiten:** möglichst wenige; `npm audit` in der CI, Dependabot für Updates. Jeden Montag zusätzlich Trivy auf das laufende Image und `npm audit` auf `main` (`.github/workflows/sicherheit.yml`).
 - **Datenschutz:** Namen nur im Arbeitsspeicher, nicht in Logs; kein Tracking, keine externen Dienste.
 - **Betrieb:** keine Portweiterleitung am Router; die ZimaOS-Oberfläche bleibt intern.
 - **Zugriff von außen** über den bestehenden Cloudflare Tunnel mit eigener Subdomain (HTTPS durch Cloudflare). Die Verwaltung ist über den Tunnel nicht erreichbar (404), nur direkt aus dem Heimnetz (`ADMIN_NETWORKS`). Die echte Client-Adresse kommt aus `CF-Connecting-IP`, damit Sperren nur den Verursacher treffen.

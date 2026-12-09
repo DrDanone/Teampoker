@@ -87,6 +87,21 @@ docker compose up -d
 
 Räume, Logo und Seitenname bleiben erhalten, sie liegen im Datenordner. Laufende Schätzrunden gehen bei einem Neustart verloren – also nicht während eines Refinements aktualisieren.
 
+## Wöchentliche Sicherheitsprüfung
+
+Jeden Montag früh prüft GitHub (`.github/workflows/sicherheit.yml`):
+
+- das Image `ghcr.io/drdanone/teampoker:latest` in der amd64-Fassung, die auf dem ZimaCube läuft, mit Trivy auf behebbare Lücken der Schwere „hoch“ oder „kritisch“,
+- die Abhängigkeiten auf `main` mit `npm audit` (dieselben Schwellen wie in der CI).
+
+Ist ein Lauf rot, schickt GitHub eine Mail. Dann den passenden Dependabot-PR mergen und danach wie oben aktualisieren. Von Hand starten: auf GitHub **Actions → Wöchentliche Sicherheitsprüfung → Run workflow**.
+
+Damit die Mail ankommt:
+
+- In den GitHub-Einstellungen unter **Notifications → Actions** muss die Benachrichtigung für fehlgeschlagene Workflows an sein.
+- GitHub schreibt an die Person, die den Zeitplan (`cron`) zuletzt geändert hat. Bei einem Merge durch Markus ist das Markus; im Zweifel nach dem Merge einmal von Hand starten, solange er rot ist, und prüfen, ob die Mail ankommt.
+- Das Repo ist öffentlich. GitHub schaltet geplante Workflows in öffentlichen Repos nach **60 Tagen ohne Aktivität** ab und kündigt das vorher per Mail an. Wieder einschalten: **Actions → Wöchentliche Sicherheitsprüfung → Enable workflow**.
+
 ## Sicherung
 
 Es reicht, den Datenordner zu sichern:
