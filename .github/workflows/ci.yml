@@ -22,7 +22,9 @@ jobs:
         run: npm run lint
       - name: Tests
         run: npm test
-      - name: Sicherheitsprüfung Laufzeit-Abhängigkeiten (jede Schwachstelle)
-        run: npm audit --omit=dev
-      - name: Sicherheitsprüfung aller Abhängigkeiten (ab hoch)
-        run: npm audit --audit-level=high
+      # Schwellen in package.json: Laufzeit jede Schwachstelle, alle ab „hoch“.
+      # Dieselben Skripte nutzt die wöchentliche Prüfung (sicherheit.yml).
+      - name: Sicherheitsprüfung Laufzeit-Abhängigkeiten
+        run: npm run audit:laufzeit
+      - name: Sicherheitsprüfung aller Abhängigkeiten
+        run: npm run audit:alle

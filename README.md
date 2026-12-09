@@ -44,7 +44,7 @@ npm run lint    # ESLint und Prettier
 npm run format  # Formatierung automatisch korrigieren
 ```
 
-Die CI führt Lint, Tests und `npm audit` bei jedem Pull Request aus.
+Die CI führt Lint, Tests und `npm audit` bei jedem Pull Request aus. Zusätzlich prüft jeden Montag die wöchentliche Sicherheitsprüfung das veröffentlichte Image und die Abhängigkeiten auf `main` (siehe [docs/ZIMAOS.md](docs/ZIMAOS.md#wöchentliche-sicherheitsprüfung)).
 
 ## Aufbau
 

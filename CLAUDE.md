@@ -5,7 +5,7 @@ Planning-Poker-Website für die wöchentlichen Refinements. Teams schätzen verd
 ## Kontext
 
 - **Auftraggeber und einziger Admin:** Markus, Product Owner des ESM-Teams bei Wilken (Modul „ESM“ im System ENER:GY). Das Team hatte für die Refinements bisher kein Tool.
-- **Name:** Das Projekt hieß ursprünglich **Wilkenpoker** und wurde in **Teampoker** umbenannt (PR #31). Repository `DrDanone/Teampoker` (privat, alte Adresse `DrDanone/Wilkenpoker` leitet weiter), Image `ghcr.io/drdanone/teampoker` (öffentlich).
+- **Name:** Das Projekt hieß ursprünglich **Wilkenpoker** und wurde in **Teampoker** umbenannt (PR #31). Repository `DrDanone/Teampoker` (öffentlich, alte Adresse `DrDanone/Wilkenpoker` leitet weiter), Image `ghcr.io/drdanone/teampoker` (öffentlich).
 - **Dokumente:** Konzept in `KONZEPT.md`, Arbeitspakete in den GitHub-Issues, Installation und Betrieb in `docs/ZIMAOS.md`.
 - **Sprache** in Code-Kommentaren, Oberfläche, Commits, PRs, Issues und Antworten: **Deutsch**, knapp und sachlich. Ergebnisse zusammenfassen statt Arbeitsschritte aufzuzählen, PRs und Issues verlinken.
 
@@ -16,10 +16,12 @@ npm install
 npm test          # node:test, alle Tests in test/**/*.test.js
 npm run lint      # ESLint + Prettier (prüfen)
 npm run format    # Prettier (korrigieren)
+npm run audit:laufzeit   # npm audit, Laufzeit-Abhängigkeiten, jede Schwachstelle
+npm run audit:alle       # npm audit, alle Abhängigkeiten, ab „hoch“
 ADMIN_PASSWORD=ein-langes-passwort npm run dev   # http://localhost:3000, Verwaltung /admin/
 ```
 
-Vor jedem Commit müssen `npm test` und `npm run lint` grün sein. Die CI (`.github/workflows/ci.yml`, `docker.yml`) führt bei jedem PR Lint, Tests, `npm audit` sowie Image-Build und Rauchtest (`scripts/docker-smoke.sh`) aus. Jeder Push auf `main` veröffentlicht das Image (`amd64` und `arm64`).
+Vor jedem Commit müssen `npm test` und `npm run lint` grün sein. Die CI (`.github/workflows/ci.yml`, `docker.yml`) führt bei jedem PR Lint, Tests, `npm audit` sowie Image-Build und Rauchtest (`scripts/docker-smoke.sh`) aus. Jeder Push auf `main` veröffentlicht das Image (`amd64` und `arm64`). Jeden Montag prüft `.github/workflows/sicherheit.yml` das laufende Image (`latest`, amd64) mit Trivy und `main` mit `npm audit`; ein roter Lauf schickt Markus eine Mail. In öffentlichen Repos schaltet GitHub geplante Workflows nach 60 Tagen ohne Aktivität ab.
 
 ## Aufbau
 

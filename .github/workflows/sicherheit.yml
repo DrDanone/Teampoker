@@ -1,0 +1,103 @@
+# Wöchentliche Sicherheitsprüfung des laufenden Betriebs.
+#
+# CI und Docker-Workflow prüfen nur bei Pull Requests und Pushes. Ruht das
+# Projekt eine Weile, blieben neue Sicherheitslücken im Image, das auf dem
+# ZimaOS-Server läuft (`latest`), und in den Abhängigkeiten von `main` sonst
+# unbemerkt. Ist einer der beiden Aufträge rot, benachrichtigt GitHub Markus
+# per Mail. Nichts aktualisiert sich von selbst.
+#
+# Behoben wird ein Fund mit einem neuen Image (Dependabot-PR oder neuer Build
+# auf `main`) und anschließendem Update auf dem Server, nicht mit einer Ausnahme.
+#
+# Achtung: Das Repo ist öffentlich. GitHub schaltet geplante Workflows in
+# öffentlichen Repos nach 60 Tagen ohne Aktivität ab (vorher kommt eine Mail).
+# Wieder einschalten: Actions → Wöchentliche Sicherheitsprüfung → Enable workflow.
+name: Wöchentliche Sicherheitsprüfung
+
+on:
+  schedule:
+    - cron: '23 5 * * 1' # montags früh (UTC), vor der Arbeitswoche
+  workflow_dispatch: # zusätzlich von Hand auslösbar
+
+# Grundsätzlich keine Rechte; jeder Auftrag bekommt nur, was er braucht.
+permissions: {}
+
+concurrency:
+  group: sicherheit
+  cancel-in-progress: false
+
+env:
+  # Genau das Image, das docker-compose.yml auf dem Server startet. Anders als
+  # IMAGE in docker.yml mit Tag, daher der eigene Name.
+  IMAGE_LAUFEND: ghcr.io/drdanone/teampoker:latest
+  # Der Server ist ein ZimaCube (x86). docker.yml veröffentlicht amd64 und
+  # arm64; geprüft wird die Variante, die dort tatsächlich läuft.
+  PLATTFORM: linux/amd64
+
+jobs:
+  image:
+    name: Laufendes Image prüfen (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Das Image ist öffentlich; eine Anmeldung ist nicht nötig.
+      - name: Image holen
+        run: docker pull --quiet --platform "$PLATTFORM" "$IMAGE_LAUFEND"
+
+      # Rot ab einer behebbaren Lücke der Schwere „hoch“ oder „kritisch“.
+      # Lücken ohne behobene Fassung lassen sich durch ein Update nicht
+      # schließen und würden den Lauf dauerhaft rot halten; sie bleiben außen
+      # vor. Mittlere und niedrige Lücken kommen über Dependabot.
+      # Die Action ist auf einen Commit festgenagelt (nicht auf ein Tag), weil
+      # Tags von trivy-action schon einmal nachträglich umgebogen wurden.
+      - name: Suche nach bekannten Sicherheitslücken
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_PLATFORM: ${{ env.PLATTFORM }}
+        with:
+          image-ref: ${{ env.IMAGE_LAUFEND }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          output: trivy.txt
+          exit-code: '1'
+
+      - name: Ergebnis in die Zusammenfassung schreiben
+        if: ${{ !cancelled() }}
+        run: |
+          set -eu
+          if [ ! -s trivy.txt ]; then
+            echo "Kein Ergebnis von Trivy vorhanden – siehe Protokoll." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### Trivy: \`$IMAGE_LAUFEND\` ($PLATTFORM)"
+            echo
+            echo '```'
+            cat trivy.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat trivy.txt
+
+  abhaengigkeiten:
+    name: Abhängigkeiten von main prüfen (npm audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Auch beim Start von Hand aus einem anderen Branch immer main prüfen.
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Dieselben Skripte wie in ci.yml (Schwellen stehen in package.json).
+      # npm audit liest nur package-lock.json; eine Installation ist nicht nötig.
+      - name: Sicherheitsprüfung Laufzeit-Abhängigkeiten
+        run: npm run audit:laufzeit
+      - name: Sicherheitsprüfung aller Abhängigkeiten
+        if: ${{ !cancelled() }}
+        run: npm run audit:alle
