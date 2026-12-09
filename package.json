@@ -14,7 +14,9 @@
     "dev": "node --watch server/index.js",
     "test": "node --test \"test/**/*.test.js\"",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "audit:laufzeit": "npm audit --omit=dev",
+    "audit:alle": "npm audit --audit-level=high"
   },
   "dependencies": {
     "ws": "^8.22.1"
