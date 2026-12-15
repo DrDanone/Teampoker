@@ -49,11 +49,15 @@ echo "3. Läuft nicht als root"
 [ "$(docker exec "$NAME" id -u)" = "1000" ]
 echo "   ok"
 
-echo "4. Sicherheits-Header"
+echo "4. Keine Paketmanager im Image"
+docker exec "$NAME" sh -c 'for p in npm npx corepack yarn yarnpkg; do if command -v "$p" >/dev/null; then echo "$p vorhanden" >&2; exit 1; fi; done; [ ! -e /usr/local/lib/node_modules/npm ]'
+echo "   ok"
+
+echo "5. Sicherheits-Header"
 curl -fsSI "http://127.0.0.1:$PORT/" | grep -qi "content-security-policy: default-src 'self'"
 echo "   ok"
 
-echo "5. Raum anlegen"
+echo "6. Raum anlegen"
 LOGIN="$(curl -fsS -c /tmp/smoke-cookies -H 'content-type: application/json' \
   -d "{\"password\":\"$PASSWORD\"}" "http://127.0.0.1:$PORT/api/admin/login")"
 CSRF="$(echo "$LOGIN" | sed -E 's/.*"csrfToken":"([^"]+)".*/\1/')"
@@ -62,7 +66,7 @@ CODE="$(curl -fsS -b /tmp/smoke-cookies -H 'content-type: application/json' -H "
 [ "${#CODE}" = "8" ]
 echo "   ok ($CODE)"
 
-echo "6. Raum übersteht Neustart und Neuanlage des Containers"
+echo "7. Raum übersteht Neustart und Neuanlage des Containers"
 docker rm -f "$NAME" >/dev/null
 start
 LOGIN="$(curl -fsS -c /tmp/smoke-cookies -H 'content-type: application/json' \
