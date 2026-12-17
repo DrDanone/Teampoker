@@ -85,7 +85,7 @@ Diese Eigenschaften sind durch Tests abgesichert und dürfen nicht aufgeweicht w
 - Verwaltungspfade werden roh, dekodiert **und normalisiert** geprüft (`/%61dmin/`, `/%2fadmin/`); zusätzlich sperrt die statische Auslieferung `public/admin/` selbst.
 - Header: CSP, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer` (der Einladungslink enthält den Code).
 - Keine Namen, Codes, Tokens oder Passwörter in Logs. Kein Tracking, keine externen Dienste.
-- Container ohne root (UID 1000), schreibgeschützt bis auf `/data` (und `/tmp` als tmpfs), `cap_drop: ALL`, `no-new-privileges`, keine Geheimnisse im Image.
+- Container ohne root (UID 1000), schreibgeschützt bis auf `/data` (und `/tmp` als tmpfs), `cap_drop: ALL`, `no-new-privileges`, keine Geheimnisse im Image. Keine Paketmanager im fertigen Image (npm, npx, corepack, yarn werden im `Dockerfile` entfernt, der Rauchtest prüft das).
 
 ## Betrieb
 
@@ -112,7 +112,7 @@ Für Reviews zusätzlich prüfen:
 2. Weicht etwas von den **Produktentscheidungen** ab?
 3. Sind neue Verhaltensweisen durch Tests abgedeckt, und laufen `npm test` und `npm run lint`?
 4. Bei Änderungen an `public/`: keine Inline-Skripte/-Styles, Texte über `textContent`, Barrierefreiheit (Kontrast, Tastatur, Fokus).
-5. Bei Änderungen an Dockerfile/Compose: läuft weiter als UID 1000, read-only, kein Geheimnis im Image.
+5. Bei Änderungen an Dockerfile/Compose: läuft weiter als UID 1000, read-only, kein Geheimnis im Image, keine Paketmanager im fertigen Image.
 
 ## Stolperstellen
 

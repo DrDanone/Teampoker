@@ -18,8 +18,15 @@ COPY package.json ./
 COPY server ./server
 COPY public ./public
 
+# Paketmanager aus dem Basis-Image entfernen: Zur Laufzeit startet nur
+# `node server/index.js`, npm, npx, corepack und yarn werden nie gebraucht.
+# Das mitgelieferte npm bringt eigene Abhängigkeiten mit (tar, cross-spawn,
+# sigstore …), deren Sicherheitslücken die wöchentliche Trivy-Prüfung sonst
+# rot machen, ohne dass ein Update von Teampoker sie beheben könnte.
 # Datenverzeichnis gehört dem unprivilegierten Benutzer „node“ (UID 1000).
-RUN mkdir -p /data && chown node:node /data
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v* \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+  && mkdir -p /data && chown node:node /data
 USER node
 
 EXPOSE 3000
