@@ -19,7 +19,7 @@
     "audit:alle": "npm audit --audit-level=high"
   },
   "dependencies": {
-    "ws": "^8.23.1"
+    "ws": "^8.23.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
